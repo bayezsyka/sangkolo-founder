@@ -160,8 +160,12 @@ export function buatJsonLdFounder({
         "@type": "Person",
         "@id": personId,
         name: nama,
-        alternateName: [NAMA_SINGKAT_FOUNDER, "Farros"],
-        jobTitle: "Pendiri dan Direktur",
+        alternateName: [
+          "A Faidhullah Farros Basykailakh",
+          NAMA_SINGKAT_FOUNDER,
+          "Farros",
+        ],
+        jobTitle: "Founder and Director",
         description: deskripsi,
         image: { "@id": potretId },
         url: `${URL_SITUS}/`,
@@ -195,8 +199,9 @@ export function buatJsonLdFounder({
       {
         "@type": "Organization",
         "@id": perusahaanId,
-        name: NAMA_PERUSAHAAN,
-        url: URL_PERUSAHAAN,
+        name: "Sangkolo Mitra Teknologi",
+        legalName: NAMA_PERUSAHAAN,
+        url: `${URL_PERUSAHAAN}/`,
         founder: { "@id": personId },
       },
       {
