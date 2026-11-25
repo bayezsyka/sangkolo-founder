@@ -1,69 +1,289 @@
+import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
+import { FilterRekamJejak } from "@/components/filter-rekam-jejak";
+import { PembukaFounder } from "@/components/pembuka-founder";
+import {
+  ambilDataFounder,
+  buatTautanWhatsapp,
+  formatPeriode,
+} from "@/lib/founder";
+import {
+  buatJsonLdFounder,
+  buatMetadataFounder,
+  URL_FOUNDER_PERUSAHAAN,
+  URL_PERUSAHAAN,
+} from "@/lib/seo";
 
-export default function Home() {
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await ambilDataFounder();
+  return buatMetadataFounder(data);
+}
+
+export default async function HalamanFounder() {
+  const data = await ambilDataFounder();
+  const { profile: profil, education, experiences, social_posts } = data;
+  const jsonLd = buatJsonLdFounder(data);
+  const tautanWhatsapp = profil.phone ? buatTautanWhatsapp(profil.phone) : "";
+
+  const paragrafBio = (profil.bio_id || profil.headline_id)
+    .split(/\n\s*\n/)
+    .map((paragraf) => paragraf.trim())
+    .filter(Boolean);
+  let [pengantarBio, ...lanjutanBio] = paragrafBio;
+  if (pengantarBio && lanjutanBio.length === 0) {
+    const [awal, ...lanjutan] = Array.from(
+      new Intl.Segmenter("id", { granularity: "sentence" }).segment(
+        pengantarBio,
+      ),
+    );
+    pengantarBio = awal.segment.trim();
+    const sisaBio = lanjutan
+      .map(({ segment }) => segment)
+      .join("")
+      .trim();
+    lanjutanBio = sisaBio ? [sisaBio] : [];
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD Person dan ProfilePage diserialisasi aman dari server
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <main id="isi-utama" className="flex-1">
+        <PembukaFounder nama={profil.full_name} />
+
+        <section id="profil" aria-labelledby="judul-profil">
+          <div className="bidang-gelap biografi">
+            <div className="kolom-editorial">
+              <h2 id="judul-profil" className="judul-editorial">
+                Tentang saya
+              </h2>
+              <div className="biografi-naskah">
+                {pengantarBio && (
+                  <p className="biografi-pengantar">{pengantarBio}</p>
+                )}
+                {lanjutanBio.map((paragraf) => (
+                  <p key={paragraf}>{paragraf}</p>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Image
+            src="/images/potret-membaca.webp"
+            width={1086}
+            height={1448}
+            alt={`${profil.full_name} mengenakan batik sambil membaca dokumen`}
+            unoptimized
+            className="biografi-potret"
+          />
+        </section>
+
+        {education.length > 0 && (
+          <section
+            id="pendidikan"
+            aria-labelledby="judul-pendidikan"
+            className="bidang-gelap akademik"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div className="kolom-editorial">
+              <h2 id="judul-pendidikan" className="judul-editorial">
+                Pendidikan
+              </h2>
+              <ul className="daftar-akademik">
+                {education.map((pendidikan) => {
+                  const program = pendidikan.program_major;
+                  const jenjang = pendidikan.level;
+                  const keterangan =
+                    program &&
+                    !jenjang.toLowerCase().includes(program.toLowerCase())
+                      ? `${jenjang} · ${program}`
+                      : jenjang;
+                  const periode = formatPeriode(
+                    pendidikan.start_year,
+                    pendidikan.end_year,
+                  );
+
+                  return (
+                    <li key={pendidikan.id}>
+                      <p className="entri-akademik">{pendidikan.institution}</p>
+                      <p>{keterangan}</p>
+                      {periode && <p className="teks-sekunder">{periode}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section
+          id="rekam-jejak"
+          aria-labelledby="judul-rekam-jejak"
+          className="arsip"
+        >
+          <div className="kolom-editorial">
+            <h2 id="judul-rekam-jejak" className="judul-editorial arsip-judul">
+              Rekam jejak
+            </h2>
+            <FilterRekamJejak pengalaman={experiences} />
+          </div>
+        </section>
+
+        {social_posts.length > 0 && (
+          <section
+            id="dokumentasi"
+            aria-labelledby="judul-dokumentasi"
+            className="bidang-gelap dokumentasi"
           >
-            Documentation
-          </a>
-        </div>
+            <div className="kolom-editorial">
+              <h2 id="judul-dokumentasi" className="judul-editorial">
+                Dokumentasi lapangan
+              </h2>
+              <div className="daftar-dokumentasi">
+                {social_posts.map((post) => (
+                  <article key={post.id}>
+                    {(post.start_date || post.location) && (
+                      <p className="teks-sekunder">
+                        {[post.start_date, post.location]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+                    <h3>
+                      {post.role_id ||
+                        post.company_or_event_name_id ||
+                        post.role_en ||
+                        post.company_or_event_name_en}
+                    </h3>
+                    {(post.summary_id || post.summary_en) && (
+                      <p>{post.summary_id || post.summary_en}</p>
+                    )}
+                    <a
+                      href={post.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tautan-editorial"
+                    >
+                      Lihat dokumentasi
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section
+          id="kontak"
+          aria-labelledby="judul-kontak"
+          className="bidang-gelap kontak"
+        >
+          <div className="kolom-editorial">
+            <h2 id="judul-kontak" className="judul-editorial">
+              Kontak
+            </h2>
+            <div className="kontak-korespondensi">
+              {profil.email && (
+                <a href={`mailto:${profil.email}`} className="kontak-email">
+                  <span>{profil.email}</span>
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+              {tautanWhatsapp && (
+                <a
+                  href={tautanWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tautan-editorial"
+                >
+                  WhatsApp
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            {profil.is_cv_enabled && (
+              <div className="kontak-dokumen">
+                <a
+                  href={`${URL_FOUNDER_PERUSAHAAN}/cv/download?download=1`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tautan-berbingkai"
+                >
+                  Unduh CV ATS
+                  <Download aria-hidden="true" />
+                </a>
+                <a
+                  href={`${URL_FOUNDER_PERUSAHAAN}/cv`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tautan-editorial"
+                >
+                  Lihat CV web
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
+            <ul className="kontak-sosial" aria-label="Profil media sosial">
+              {[
+                { label: "LinkedIn", url: profil.linkedin_url },
+                { label: "GitHub", url: profil.github_url },
+                {
+                  label: "Instagram",
+                  url: "https://www.instagram.com/basykailakh",
+                },
+              ]
+                .filter(({ url }) => url)
+                .map(({ label, url }) => (
+                  <li key={label}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tautan-editorial"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </section>
       </main>
-    </div>
+
+      <footer className="bidang-gelap footer-founder">
+        <div className="kolom-editorial footer-tautan">
+          <a
+            href={URL_PERUSAHAAN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tautan-editorial"
+          >
+            PT Sangkolo Mitra Teknologi
+          </a>
+          <a
+            href={URL_FOUNDER_PERUSAHAAN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tautan-editorial"
+          >
+            Profil di sangkolo.com
+          </a>
+          <a href="#atas" className="tautan-editorial">
+            Kembali ke atas
+            <ArrowUp aria-hidden="true" />
+          </a>
+        </div>
+      </footer>
+    </>
   );
 }
