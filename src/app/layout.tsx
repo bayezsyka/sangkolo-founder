@@ -21,11 +21,19 @@ export const metadata: Metadata = {
   title: `Profil ${NAMA_SINGKAT_FOUNDER}`,
   applicationName: NAMA_SINGKAT_FOUNDER,
   icons: {
-    icon: ICON_FOUNDER.map(({ src, sizes, type }) => ({
-      url: src,
-      sizes,
-      type,
-    })),
+    shortcut: "/favicon.ico",
+    icon: [
+      {
+        url: "/favicon.ico",
+        sizes: "48x48",
+        type: "image/x-icon",
+      },
+      ...ICON_FOUNDER.map(({ src, sizes, type }) => ({
+        url: src,
+        sizes,
+        type,
+      })),
+    ],
     apple: {
       url: "/images/logo-founder-apple.png",
       sizes: "180x180",
