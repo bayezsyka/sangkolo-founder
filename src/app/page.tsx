@@ -14,6 +14,8 @@ import {
   buatTautanSosial,
   ICON_FOUNDER,
   URL_FOUNDER_PERUSAHAAN,
+  URL_IEEE_DOKUMEN,
+  URL_IEEE_PENULIS,
   URL_PERUSAHAAN,
 } from "@/lib/seo";
 
@@ -120,6 +122,30 @@ export default async function HalamanFounder() {
                     </li>
                   );
                 })}
+                <li>
+                  <p className="entri-akademik">IEEE Xplore</p>
+                  <p>Publikasi ilmiah terindeks dan profil penulis</p>
+                  <div className="footer-tautan">
+                    <a
+                      href={URL_IEEE_DOKUMEN}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tautan-editorial"
+                    >
+                      Dokumen #11792422
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                    <a
+                      href={URL_IEEE_PENULIS}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tautan-editorial"
+                    >
+                      Profil Penulis IEEE
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </div>
+                </li>
               </ul>
             </div>
           </section>

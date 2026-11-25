@@ -7,6 +7,10 @@ export const URL_SITUS = new URL(
 ).origin;
 export const URL_PERUSAHAAN = "https://sangkolo.com";
 export const URL_FOUNDER_PERUSAHAAN = `${URL_PERUSAHAAN}/founder`;
+export const URL_IEEE_PENULIS =
+  "https://ieeexplore.ieee.org/author/722538576321420";
+export const URL_IEEE_DOKUMEN =
+  "https://ieeexplore.ieee.org/document/11792422/";
 
 export const NAMA_SINGKAT_FOUNDER = "Farros Basykailakh";
 export const ICON_FOUNDER = [
@@ -54,6 +58,7 @@ export function buatTautanSosial(profil: ProfilFounder) {
     { label: "LinkedIn", url: profil.linkedin_url?.trim() },
     { label: "GitHub", url: profil.github_url?.trim() },
     { label: "Instagram", url: "https://www.instagram.com/basykailakh" },
+    { label: "IEEE Xplore", url: URL_IEEE_PENULIS },
   ].filter((tautan): tautan is { label: string; url: string } =>
     Boolean(tautan.url && /^https?:\/\//i.test(tautan.url)),
   );
@@ -146,7 +151,7 @@ export function buatJsonLdFounder({
         isPartOf: { "@id": websiteId },
         mainEntity: { "@id": personId },
         primaryImageOfPage: { "@id": potretId },
-        relatedLink: dokumentasi.length > 0 ? dokumentasi : undefined,
+        relatedLink: [URL_IEEE_DOKUMEN, ...dokumentasi],
       },
       {
         "@type": "Person",
@@ -185,6 +190,16 @@ export function buatJsonLdFounder({
         name: NAMA_PERUSAHAAN,
         url: URL_PERUSAHAAN,
         founder: { "@id": personId },
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "@id": `${URL_IEEE_DOKUMEN}#article`,
+        url: URL_IEEE_DOKUMEN,
+        sameAs: URL_IEEE_DOKUMEN,
+        name: "Publikasi Ilmiah IEEE Xplore (#11792422)",
+        author: { "@id": personId },
+        publisher: { "@type": "Organization", name: "IEEE" },
+        isPartOf: { "@type": "Periodical", name: "IEEE Xplore" },
       },
     ],
   };
