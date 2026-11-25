@@ -7,6 +7,8 @@ export const URL_SITUS = new URL(
 ).origin;
 export const URL_PERUSAHAAN = "https://sangkolo.com";
 export const URL_FOUNDER_PERUSAHAAN = `${URL_PERUSAHAAN}/founder`;
+export const ID_ORCID = "0009-0008-7682-0108";
+export const URL_ORCID = `https://orcid.org/${ID_ORCID}`;
 export const URL_IEEE_PENULIS =
   "https://ieeexplore.ieee.org/author/722538576321420";
 export const URL_IEEE_DOKUMEN =
@@ -55,10 +57,11 @@ function buatDeskripsi(profil: ProfilFounder): string {
 
 export function buatTautanSosial(profil: ProfilFounder) {
   return [
+    { label: "ORCID", url: URL_ORCID },
+    { label: "IEEE Xplore", url: URL_IEEE_PENULIS },
     { label: "LinkedIn", url: profil.linkedin_url?.trim() },
     { label: "GitHub", url: profil.github_url?.trim() },
     { label: "Instagram", url: "https://www.instagram.com/basykailakh" },
-    { label: "IEEE Xplore", url: URL_IEEE_PENULIS },
   ].filter((tautan): tautan is { label: string; url: string } =>
     Boolean(tautan.url && /^https?:\/\//i.test(tautan.url)),
   );
@@ -151,7 +154,7 @@ export function buatJsonLdFounder({
         isPartOf: { "@id": websiteId },
         mainEntity: { "@id": personId },
         primaryImageOfPage: { "@id": potretId },
-        relatedLink: [URL_IEEE_DOKUMEN, ...dokumentasi],
+        relatedLink: [URL_ORCID, URL_IEEE_DOKUMEN, ...dokumentasi],
       },
       {
         "@type": "Person",
@@ -161,8 +164,13 @@ export function buatJsonLdFounder({
         jobTitle: "Pendiri dan Direktur",
         description: deskripsi,
         image: { "@id": potretId },
-        url: URL_SITUS,
+        url: `${URL_SITUS}/`,
         mainEntityOfPage: { "@id": profilePageId },
+        identifier: {
+          "@type": "PropertyValue",
+          propertyID: "ORCID",
+          value: ID_ORCID,
+        },
         worksFor: { "@id": perusahaanId },
         sameAs: [
           URL_FOUNDER_PERUSAHAAN,
