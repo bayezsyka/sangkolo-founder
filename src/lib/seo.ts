@@ -1,41 +1,76 @@
 import type { Metadata } from "next";
-import type { DataFounder } from "./founder";
+import type { DataFounder, ProfilFounder } from "./founder";
 
-export const URL_SITUS = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://founder.sangkolo.com"
-).replace(/\/$/, "");
-
+export const URL_SITUS = new URL(
+  "/",
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://founder.sangkolo.com",
+).origin;
 export const URL_PERUSAHAAN = "https://sangkolo.com";
-export const URL_FOUNDER_PERUSAHAAN = "https://sangkolo.com/founder";
+export const URL_FOUNDER_PERUSAHAAN = `${URL_PERUSAHAAN}/founder`;
 
-export function buatMetadataFounder(data: DataFounder): Metadata {
-  const nama = data.profile.full_name;
-  const judul = `${nama} — Pendiri PT Sangkolo Mitra Teknologi`;
-  const deskripsi = data.profile.bio_id || data.profile.headline_id;
-  const gambar = data.profile.avatar_url.startsWith("http")
-    ? data.profile.avatar_url
-    : `${URL_SITUS}${data.profile.avatar_url}`;
+export const NAMA_SINGKAT_FOUNDER = "Farros Basykailakh";
+export const ICON_FOUNDER = [
+  { src: "/images/logo-founder-192.png", sizes: "192x192", type: "image/png" },
+  { src: "/images/logo-founder-512.png", sizes: "512x512", type: "image/png" },
+] as const;
+export const POTRET_FOUNDER = {
+  src: "/images/potret-almamater.webp",
+  width: 1000,
+  height: 1197,
+} as const;
+
+const NAMA_PERUSAHAAN = "PT Sangkolo Mitra Teknologi";
+const GAMBAR_BAGIKAN = {
+  url: new URL("/images/logo-founder-og.jpg", URL_SITUS),
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+};
+
+function buatJudul(nama: string): string {
+  return `${nama} | Pendiri Sangkolo`;
+}
+
+function buatDeskripsi(profil: ProfilFounder): string {
+  const bio = profil.bio_id?.replace(/\s+/g, " ").trim();
+  const pengantar = bio
+    ? new Intl.Segmenter("id", { granularity: "sentence" })
+        .segment(bio)
+        .containing(0)
+        ?.segment.trim()
+    : undefined;
+  const deskripsi =
+    pengantar ||
+    profil.headline_id?.replace(/\s+/g, " ").trim() ||
+    `Profil ${profil.full_name}, pendiri ${NAMA_PERUSAHAAN}.`;
+
+  return deskripsi.length > 165
+    ? `${deskripsi.slice(0, 164).replace(/\s+\S*$/, "")}…`
+    : deskripsi;
+}
+
+export function buatTautanSosial(profil: ProfilFounder) {
+  return [
+    { label: "LinkedIn", url: profil.linkedin_url?.trim() },
+    { label: "GitHub", url: profil.github_url?.trim() },
+    { label: "Instagram", url: "https://www.instagram.com/basykailakh" },
+  ].filter((tautan): tautan is { label: string; url: string } =>
+    Boolean(tautan.url && /^https?:\/\//i.test(tautan.url)),
+  );
+}
+
+export function buatMetadataFounder({ profile }: DataFounder): Metadata {
+  const nama = profile.full_name;
+  const judul = buatJudul(nama);
+  const deskripsi = buatDeskripsi(profile);
+  const gambar = { ...GAMBAR_BAGIKAN, alt: `Monogram ${nama}` };
 
   return {
-    metadataBase: new URL(URL_SITUS),
     title: judul,
     description: deskripsi,
-    keywords: [
-      "A. Faidhullah Farros Basykailakh",
-      "Faidhullah Farros",
-      "Farros Basykailakh",
-      "Founder Sangkolo",
-      "Pendiri PT Sangkolo Mitra Teknologi",
-      "Software Engineer Indonesia",
-      "Teknik Komputer Undip",
-      "Brebes",
-      "Jawa Tengah",
-    ],
     authors: [{ name: nama, url: URL_SITUS }],
     creator: nama,
-    alternates: {
-      canonical: URL_SITUS,
-    },
+    alternates: { canonical: URL_SITUS },
     robots: {
       index: true,
       follow: true,
@@ -54,166 +89,103 @@ export function buatMetadataFounder(data: DataFounder): Metadata {
       title: judul,
       description: deskripsi,
       siteName: nama,
-      firstName: "A. Faidhullah Farros",
-      lastName: "Basykailakh",
-      username: "bayezsyka",
-      images: [
-        {
-          url: gambar,
-          width: 1200,
-          height: 800,
-          alt: nama,
-        },
-      ],
+      images: [gambar],
     },
     twitter: {
       card: "summary_large_image",
       title: judul,
       description: deskripsi,
-      images: [gambar],
+      images: [{ url: gambar.url, alt: gambar.alt }],
     },
   };
 }
 
-export function buatJsonLdFounder(data: DataFounder) {
-  const { profile, social_posts } = data;
-  const gambar = profile.avatar_url.startsWith("http")
-    ? profile.avatar_url
-    : `${URL_SITUS}${profile.avatar_url}`;
-  const teleponDigit = profile.phone.replace(/[^0-9]/g, "");
-  const teleponInternasional = teleponDigit.startsWith("0")
-    ? `+62${teleponDigit.slice(1)}`
-    : teleponDigit.startsWith("62")
-      ? `+${teleponDigit}`
-      : `+62${teleponDigit}`;
-
+export function buatJsonLdFounder({
+  profile,
+  education,
+  social_posts,
+}: DataFounder) {
+  const nama = profile.full_name;
+  const deskripsi = buatDeskripsi(profile);
   const personId = `${URL_SITUS}/#person`;
   const websiteId = `${URL_SITUS}/#website`;
   const profilePageId = `${URL_SITUS}/#profilepage`;
-  const orgId = `${URL_PERUSAHAAN}/#organization`;
+  const potretId = `${URL_SITUS}/#potret`;
+  const perusahaanId = `${URL_PERUSAHAAN}/#organization`;
+  const urlPotret = new URL(POTRET_FOUNDER.src, URL_SITUS).href;
 
-  const graph: Record<string, unknown>[] = [
-    {
-      "@type": "WebSite",
-      "@id": websiteId,
-      url: URL_SITUS,
-      name: profile.full_name,
-      inLanguage: "id-ID",
-      publisher: { "@id": personId },
-    },
-    {
-      "@type": "ProfilePage",
-      "@id": profilePageId,
-      url: URL_SITUS,
-      name: `${profile.full_name} — Profil Profesional & Portofolio Teknologi`,
-      description: profile.bio_id,
-      inLanguage: "id-ID",
-      isPartOf: { "@id": websiteId },
-      mainEntity: { "@id": personId },
-      breadcrumb: {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "PT Sangkolo Mitra Teknologi",
-            item: URL_PERUSAHAAN,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: profile.full_name,
-            item: URL_SITUS,
-          },
-        ],
-      },
-    },
-    {
-      "@type": "Person",
-      "@id": personId,
-      name: profile.full_name,
-      givenName: "Faidhullah Farros",
-      familyName: "Basykailakh",
-      alternateName: [
-        "Farros",
-        "Farros Basykailakh",
-        "A. Faidhullah Farros",
-        "A Faidhullah Farros Basykailakh",
-        "bayezsyka",
-      ],
-      jobTitle: "Pendiri & Direktur",
-      description: profile.bio_id,
-      image: gambar,
-      url: URL_SITUS,
-      mainEntityOfPage: { "@id": profilePageId },
-      email: profile.email,
-      telephone: teleponInternasional,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: profile.birth_place || "Brebes",
-        addressRegion: "Jawa Tengah",
-        addressCountry: "ID",
-      },
-      worksFor: {
-        "@type": "Organization",
-        "@id": orgId,
-        name: "PT Sangkolo Mitra Teknologi",
-        url: URL_PERUSAHAAN,
-      },
-      founderOf: {
-        "@type": "Organization",
-        "@id": orgId,
-        name: "PT Sangkolo Mitra Teknologi",
-        url: URL_PERUSAHAAN,
-      },
-      sameAs: [
-        URL_FOUNDER_PERUSAHAAN,
-        profile.linkedin_url,
-        profile.github_url,
-        "https://www.instagram.com/basykailakh",
-      ].filter(Boolean),
-      alumniOf: [
-        {
-          "@type": "EducationalOrganization",
-          name: "Universitas Diponegoro",
-          url: "https://www.undip.ac.id/",
-        },
-        {
-          "@type": "EducationalOrganization",
-          name: "Universitas Bima Sakapenta",
-        },
-      ],
-      knowsAbout: [
-        "Software Engineering",
-        "Full-Stack Development",
-        "Enterprise Resource Planning (ERP)",
-        "Cloud & Server Infrastructure",
-        "Internet of Things (IoT)",
-        "Computer Vision & Machine Learning",
-        "Technology Entrepreneurship",
-      ],
-      award: ["Juara 1 Kompetisi Penulisan Opini Nasional (Pers Semata, 2025)"],
-    },
-  ];
-
-  for (const post of social_posts) {
-    graph.push({
-      "@type": "SocialMediaPosting",
-      "@id": `${post.instagram_url.replace(/\/$/, "")}/#posting`,
-      headline:
-        post.role_id || post.company_or_event_name_id || profile.full_name,
-      articleBody:
-        post.summary_id || post.role_id || post.company_or_event_name_id,
-      datePublished: post.start_date || undefined,
-      url: post.instagram_url,
-      inLanguage: "id-ID",
-      author: { "@id": personId },
-      isPartOf: { "@id": profilePageId },
-    });
-  }
+  const institusiAktif = new Set(
+    education
+      .filter(({ end_year }) => !end_year || end_year === "now")
+      .map(({ institution }) => institution.trim())
+      .filter(Boolean),
+  );
+  const dokumentasi = social_posts
+    .map(({ instagram_url }) => instagram_url)
+    .filter(Boolean);
 
   return {
     "@context": "https://schema.org",
-    "@graph": graph,
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        url: URL_SITUS,
+        name: nama,
+        alternateName: NAMA_SINGKAT_FOUNDER,
+        inLanguage: "id-ID",
+        publisher: { "@id": personId },
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": profilePageId,
+        url: URL_SITUS,
+        name: buatJudul(nama),
+        description: deskripsi,
+        inLanguage: "id-ID",
+        isPartOf: { "@id": websiteId },
+        mainEntity: { "@id": personId },
+        primaryImageOfPage: { "@id": potretId },
+        relatedLink: dokumentasi.length > 0 ? dokumentasi : undefined,
+      },
+      {
+        "@type": "Person",
+        "@id": personId,
+        name: nama,
+        alternateName: [NAMA_SINGKAT_FOUNDER, "Farros"],
+        jobTitle: "Pendiri dan Direktur",
+        description: deskripsi,
+        image: { "@id": potretId },
+        url: URL_SITUS,
+        mainEntityOfPage: { "@id": profilePageId },
+        worksFor: { "@id": perusahaanId },
+        sameAs: [
+          URL_FOUNDER_PERUSAHAAN,
+          ...buatTautanSosial(profile).map(({ url }) => url),
+        ],
+        affiliation:
+          institusiAktif.size > 0
+            ? Array.from(institusiAktif, (namaInstitusi) => ({
+                "@type": "EducationalOrganization",
+                name: namaInstitusi,
+              }))
+            : undefined,
+      },
+      {
+        "@type": "ImageObject",
+        "@id": potretId,
+        url: urlPotret,
+        contentUrl: urlPotret,
+        encodingFormat: "image/webp",
+        caption: `Potret ${nama} mengenakan jas almamater Universitas Diponegoro`,
+      },
+      {
+        "@type": "Organization",
+        "@id": perusahaanId,
+        name: NAMA_PERUSAHAAN,
+        url: URL_PERUSAHAAN,
+        founder: { "@id": personId },
+      },
+    ],
   };
 }

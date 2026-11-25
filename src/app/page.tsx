@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FilterRekamJejak } from "@/components/filter-rekam-jejak";
@@ -11,6 +11,8 @@ import {
 import {
   buatJsonLdFounder,
   buatMetadataFounder,
+  buatTautanSosial,
+  ICON_FOUNDER,
   URL_FOUNDER_PERUSAHAAN,
   URL_PERUSAHAAN,
 } from "@/lib/seo";
@@ -234,27 +236,18 @@ export default async function HalamanFounder() {
             )}
 
             <ul className="kontak-sosial" aria-label="Profil media sosial">
-              {[
-                { label: "LinkedIn", url: profil.linkedin_url },
-                { label: "GitHub", url: profil.github_url },
-                {
-                  label: "Instagram",
-                  url: "https://www.instagram.com/basykailakh",
-                },
-              ]
-                .filter(({ url }) => url)
-                .map(({ label, url }) => (
-                  <li key={label}>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tautan-editorial"
-                    >
-                      {label}
-                    </a>
-                  </li>
-                ))}
+              {buatTautanSosial(profil).map(({ label, url }) => (
+                <li key={label}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tautan-editorial"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
@@ -262,6 +255,15 @@ export default async function HalamanFounder() {
 
       <footer className="bidang-gelap footer-founder">
         <div className="kolom-editorial footer-tautan">
+          <a href="#atas" className="logo-founder" aria-label="Kembali ke atas">
+            <Image
+              src={ICON_FOUNDER[0].src}
+              width={44}
+              height={44}
+              alt={`Monogram ${profil.full_name}`}
+              unoptimized
+            />
+          </a>
           <a
             href={URL_PERUSAHAAN}
             target="_blank"
@@ -277,10 +279,6 @@ export default async function HalamanFounder() {
             className="tautan-editorial"
           >
             Profil di sangkolo.com
-          </a>
-          <a href="#atas" className="tautan-editorial">
-            Kembali ke atas
-            <ArrowUp aria-hidden="true" />
           </a>
         </div>
       </footer>

@@ -441,6 +441,12 @@
   border-block-start: 1px solid var(--garis-editorial);
 }
 
+.logo-founder {
+  display: inline-flex;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
 @supports (animation-timeline: view()) {
   @keyframes tampil-editorial {
     from {

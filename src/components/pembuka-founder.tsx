@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { POTRET_FOUNDER } from "@/lib/seo";
 
 export function PembukaFounder({ nama }: { nama: string }) {
   return (
@@ -12,9 +13,7 @@ export function PembukaFounder({ nama }: { nama: string }) {
       </h1>
 
       <Image
-        src="/images/potret-almamater.webp"
-        width={1000}
-        height={1197}
+        {...POTRET_FOUNDER}
         alt={`${nama} mengenakan jas almamater Universitas Diponegoro`}
         preload
         unoptimized
