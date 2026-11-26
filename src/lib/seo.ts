@@ -5,6 +5,7 @@ export const URL_SITUS = new URL(
   "/",
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://founder.sangkolo.com",
 ).origin;
+export const URL_KANONIS = `${URL_SITUS}/`;
 export const URL_PERUSAHAAN = "https://sangkolo.com";
 export const URL_FOUNDER_PERUSAHAAN = `${URL_PERUSAHAAN}/founder`;
 export const ID_ORCID = "0009-0008-7682-0108";
@@ -76,9 +77,9 @@ export function buatMetadataFounder({ profile }: DataFounder): Metadata {
   return {
     title: judul,
     description: deskripsi,
-    authors: [{ name: nama, url: URL_SITUS }],
+    authors: [{ name: nama, url: URL_KANONIS }],
     creator: nama,
-    alternates: { canonical: URL_SITUS },
+    alternates: { canonical: URL_KANONIS },
     robots: {
       index: true,
       follow: true,
@@ -93,7 +94,7 @@ export function buatMetadataFounder({ profile }: DataFounder): Metadata {
     openGraph: {
       type: "profile",
       locale: "id_ID",
-      url: URL_SITUS,
+      url: URL_KANONIS,
       title: judul,
       description: deskripsi,
       siteName: nama,
@@ -138,7 +139,7 @@ export function buatJsonLdFounder({
       {
         "@type": "WebSite",
         "@id": websiteId,
-        url: URL_SITUS,
+        url: URL_KANONIS,
         name: nama,
         alternateName: NAMA_SINGKAT_FOUNDER,
         inLanguage: "id-ID",
@@ -147,7 +148,7 @@ export function buatJsonLdFounder({
       {
         "@type": "ProfilePage",
         "@id": profilePageId,
-        url: URL_SITUS,
+        url: URL_KANONIS,
         name: buatJudul(nama),
         description: deskripsi,
         inLanguage: "id-ID",
