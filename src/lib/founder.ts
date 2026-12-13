@@ -1,3 +1,6 @@
+import { cache } from "react";
+import { bacaSertifikasi, type SertifikatFounder } from "./sertifikat-founder";
+
 export interface KelompokKeahlian {
   name: string;
   name_en?: string | null;
@@ -77,6 +80,7 @@ export interface DataFounder {
   education: PendidikanFounder[];
   experiences: PengalamanFounder[];
   social_posts: DokumentasiSosial[];
+  certifications: SertifikatFounder[];
   source_url?: string;
 }
 
@@ -344,20 +348,18 @@ const DATA_CADANGAN_FOUNDER: DataFounder = {
     },
   ],
   social_posts: [],
+  certifications: [],
   source_url: "https://sangkolo.com/founder",
 };
 
-/**
- * Ambil data profil & rekam jejak pendiri langsung dari API sangkolo-profile
- * dengan fallback aman ke data dasar bila API belum terjangkau saat build.
- */
-export async function ambilDataFounder(): Promise<DataFounder> {
-  const apiUrl = process.env.SANGKOLO_API_URL ?? "https://sangkolo.com/api";
+export const ambilDataFounder = cache(async (): Promise<DataFounder> => {
+  const apiUrl =
+    process.env.SANGKOLO_API_URL?.trim() || "https://cms.sangkolo.com/api";
 
   try {
     const respons = await fetch(`${apiUrl.replace(/\/$/, "")}/founder`, {
-      headers: { Accept: "application/json" },
-      next: { revalidate: 3600 },
+      headers: { Accept: "application/json", "Cache-Control": "no-cache" },
+      cache: "no-store",
       signal: AbortSignal.timeout(4000),
     });
 
@@ -379,12 +381,13 @@ export async function ambilDataFounder(): Promise<DataFounder> {
         ? json.experiences
         : DATA_CADANGAN_FOUNDER.experiences,
       social_posts: Array.isArray(json.social_posts) ? json.social_posts : [],
+      certifications: bacaSertifikasi(json.certifications),
       source_url: json.source_url ?? "https://sangkolo.com/founder",
     };
   } catch {
     return DATA_CADANGAN_FOUNDER;
   }
-}
+});
 
 export function formatPeriode(
   startDate?: string | null,

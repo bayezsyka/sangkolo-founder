@@ -1,55 +1,69 @@
-export const penerbitSertifikat = "Cisco Networking Academy";
+export interface SertifikatFounder {
+  id: number;
+  name: string;
+  issuer: string;
+  issued_month: string;
+  expires_month: string | null;
+  credential_url: string | null;
+  skills: string[];
+}
 
-export const sertifikatFounder = [
-  {
-    nama: "Digital Safety and Security Awareness",
-    bulan: "2026-11",
-    url: "https://www.credly.com/badges/24033dca-3568-427e-b079-321c807b6fb6",
-    keahlian: [
-      "Cybersecurity",
-      "Information Security",
-      "Data Privacy",
-      "Digital Safety",
-      "Security Awareness",
-    ],
-  },
-  {
-    nama: "CCNA: Introduction to Networks",
-    bulan: "2026-01",
-    url: "https://www.credly.com/badges/c639cc56-a318-4456-a535-397182128bd1",
-    keahlian: [
-      "Computer Networking",
-      "TCP/IP",
-      "Network Configuration",
-      "Cisco Networking",
-      "Network Troubleshooting",
-    ],
-  },
-  {
-    nama: "CCNA: Switching, Routing, and Wireless Essentials",
-    bulan: "2025-07",
-    url: "https://www.credly.com/badges/32dc935d-6ba8-4405-b531-d6bbcc3a6904",
-    keahlian: [
-      "Routing",
-      "Network Switching",
-      "Virtual Local Area Network (VLAN)",
-      "Wireless Networking",
-      "Network Security",
-    ],
-  },
-  {
-    nama: "IT Essentials",
-    bulan: "2024-02",
-    url: "https://www.credly.com/badges/bb885fda-eec9-4532-b5cf-55fc84d6f6ea",
-    keahlian: [
-      "IT Support",
-      "Computer Hardware",
-      "Troubleshooting",
-      "Operating Systems",
-      "Virtualization",
-    ],
-  },
-] as const;
+function bulanValid(nilai: unknown): nilai is string {
+  return typeof nilai === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(nilai);
+}
+
+function tautanKredensial(nilai: unknown): string | null {
+  if (
+    typeof nilai !== "string" ||
+    !/^https?:\/\/[^/]/i.test(nilai) ||
+    /[\s\\]/u.test(nilai) ||
+    !URL.canParse(nilai)
+  ) {
+    return null;
+  }
+  const url = new URL(nilai);
+  return !url.username && !url.password ? url.href : null;
+}
+
+export function bacaSertifikasi(data: unknown): SertifikatFounder[] {
+  if (!Array.isArray(data)) return [];
+
+  return data.flatMap((item: unknown) => {
+    if (!item || typeof item !== "object") return [];
+    const {
+      id,
+      name,
+      issuer,
+      issued_month,
+      expires_month,
+      credential_url,
+      skills,
+    } = item as Record<string, unknown>;
+    if (
+      typeof id !== "number" ||
+      !Number.isInteger(id) ||
+      typeof name !== "string" ||
+      typeof issuer !== "string" ||
+      !bulanValid(issued_month)
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id,
+        name,
+        issuer,
+        issued_month,
+        expires_month: bulanValid(expires_month) ? expires_month : null,
+        credential_url: tautanKredensial(credential_url),
+        skills: Array.isArray(skills)
+          ? skills.filter((skill): skill is string => typeof skill === "string")
+          : [],
+      },
+    ];
+  });
+}
 
 export function formatBulanSertifikat(bulan: string, locale: string) {
   return new Intl.DateTimeFormat(locale, {

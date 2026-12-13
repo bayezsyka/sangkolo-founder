@@ -20,11 +20,7 @@ import {
   URL_ORCID,
   URL_PERUSAHAAN,
 } from "@/lib/seo";
-import {
-  formatBulanSertifikat,
-  penerbitSertifikat,
-  sertifikatFounder,
-} from "@/lib/sertifikat-founder";
+import { formatBulanSertifikat } from "@/lib/sertifikat-founder";
 
 function IkonOrcid() {
   return (
@@ -38,8 +34,6 @@ function IkonOrcid() {
   );
 }
 
-export const revalidate = 3600;
-
 export async function generateMetadata(): Promise<Metadata> {
   const data = await ambilDataFounder();
   return buatMetadataFounder(data);
@@ -47,7 +41,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HalamanFounder() {
   const data = await ambilDataFounder();
-  const { profile: profil, education, experiences, social_posts } = data;
+  const {
+    profile: profil,
+    education,
+    experiences,
+    certifications,
+    social_posts,
+  } = data;
   const jsonLd = buatJsonLdFounder(data);
   const tautanWhatsapp = profil.phone ? buatTautanWhatsapp(profil.phone) : "";
 
@@ -199,40 +199,62 @@ export default async function HalamanFounder() {
           </div>
         </section>
 
-        <section
-          id="sertifikasi"
-          aria-labelledby="judul-sertifikasi"
-          className="arsip"
-        >
-          <div className="kolom-editorial">
-            <h2 id="judul-sertifikasi" className="judul-editorial">
-              Sertifikasi
-            </h2>
-            <ul className="daftar-akademik">
-              {sertifikatFounder.map(({ nama, bulan, url, keahlian }) => (
-                <li key={url}>
-                  <h3 className="entri-akademik">{nama}</h3>
-                  <p className="teks-sekunder">
-                    {penerbitSertifikat} ·{" "}
-                    <time dateTime={bulan}>
-                      {formatBulanSertifikat(bulan, "id-ID")}
-                    </time>
-                  </p>
-                  <p>{keahlian.join(" · ")}</p>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tautan-editorial"
-                    aria-label={`Lihat ${nama} di Credly`}
-                  >
-                    Lihat di Credly
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {certifications.length > 0 && (
+          <section
+            id="sertifikasi"
+            aria-labelledby="judul-sertifikasi"
+            className="arsip"
+          >
+            <div className="kolom-editorial">
+              <h2 id="judul-sertifikasi" className="judul-editorial">
+                Sertifikasi
+              </h2>
+              <ul className="daftar-akademik">
+                {certifications.map(
+                  ({
+                    id,
+                    name,
+                    issuer,
+                    issued_month,
+                    expires_month,
+                    credential_url,
+                    skills,
+                  }) => (
+                    <li key={id}>
+                      <h3 className="entri-akademik">{name}</h3>
+                      <p className="teks-sekunder">
+                        {issuer} ·{" "}
+                        <time dateTime={issued_month}>
+                          {formatBulanSertifikat(issued_month, "id-ID")}
+                        </time>
+                        {expires_month && (
+                          <>
+                            {" · Berlaku hingga "}
+                            <time dateTime={expires_month}>
+                              {formatBulanSertifikat(expires_month, "id-ID")}
+                            </time>
+                          </>
+                        )}
+                      </p>
+                      {skills.length > 0 && <p>{skills.join(" · ")}</p>}
+                      {credential_url && (
+                        <a
+                          href={credential_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="tautan-editorial"
+                          aria-label={`Lihat kredensial ${name}`}
+                        >
+                          Lihat kredensial
+                        </a>
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {social_posts.length > 0 && (
           <section
