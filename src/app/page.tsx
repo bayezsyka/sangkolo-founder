@@ -20,6 +20,11 @@ import {
   URL_ORCID,
   URL_PERUSAHAAN,
 } from "@/lib/seo";
+import {
+  formatBulanSertifikat,
+  penerbitSertifikat,
+  sertifikatFounder,
+} from "@/lib/sertifikat-founder";
 
 function IkonOrcid() {
   return (
@@ -191,6 +196,41 @@ export default async function HalamanFounder() {
               Rekam jejak
             </h2>
             <FilterRekamJejak pengalaman={experiences} />
+          </div>
+        </section>
+
+        <section
+          id="sertifikasi"
+          aria-labelledby="judul-sertifikasi"
+          className="arsip"
+        >
+          <div className="kolom-editorial">
+            <h2 id="judul-sertifikasi" className="judul-editorial">
+              Sertifikasi
+            </h2>
+            <ul className="daftar-akademik">
+              {sertifikatFounder.map(({ nama, bulan, url, keahlian }) => (
+                <li key={url}>
+                  <h3 className="entri-akademik">{nama}</h3>
+                  <p className="teks-sekunder">
+                    {penerbitSertifikat} ·{" "}
+                    <time dateTime={bulan}>
+                      {formatBulanSertifikat(bulan, "id-ID")}
+                    </time>
+                  </p>
+                  <p>{keahlian.join(" · ")}</p>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="tautan-editorial"
+                    aria-label={`Lihat ${nama} di Credly`}
+                  >
+                    Lihat di Credly
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
