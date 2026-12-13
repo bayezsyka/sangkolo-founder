@@ -353,8 +353,16 @@ const DATA_CADANGAN_FOUNDER: DataFounder = {
 };
 
 export const ambilDataFounder = cache(async (): Promise<DataFounder> => {
+  const cmsApi = "https://cms.sangkolo.com/api";
+  const configuredApi = process.env.SANGKOLO_API_URL?.trim().replace(
+    /\/+$/,
+    "",
+  );
   const apiUrl =
-    process.env.SANGKOLO_API_URL?.trim() || "https://cms.sangkolo.com/api";
+    process.env.VERCEL_ENV === "production" ||
+    configuredApi === "https://sangkolo.com/api"
+      ? cmsApi
+      : configuredApi || cmsApi;
 
   try {
     const respons = await fetch(`${apiUrl.replace(/\/$/, "")}/founder`, {
