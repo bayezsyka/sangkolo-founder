@@ -113,10 +113,11 @@ export function buatJsonLdFounder({
   profile,
   education,
   social_posts,
+  certifications,
 }: DataFounder) {
   const nama = profile.full_name;
   const deskripsi = buatDeskripsi(profile);
-  const personId = `${URL_SITUS}/#person`;
+  const personId = `${URL_FOUNDER_PERUSAHAAN}#person`;
   const websiteId = `${URL_SITUS}/#website`;
   const profilePageId = `${URL_SITUS}/#profilepage`;
   const potretId = `${URL_SITUS}/#potret`;
@@ -169,18 +170,23 @@ export function buatJsonLdFounder({
         jobTitle: "Founder and Director",
         description: deskripsi,
         image: { "@id": potretId },
-        url: `${URL_SITUS}/`,
-        mainEntityOfPage: { "@id": profilePageId },
+        url: URL_FOUNDER_PERUSAHAAN,
+        mainEntityOfPage: { "@id": `${URL_FOUNDER_PERUSAHAAN}#profilepage` },
         identifier: {
           "@type": "PropertyValue",
           propertyID: "ORCID",
           value: ID_ORCID,
         },
         worksFor: { "@id": perusahaanId },
-        sameAs: [
-          URL_FOUNDER_PERUSAHAAN,
-          ...buatTautanSosial(profile).map(({ url }) => url),
-        ],
+        hasCredential: certifications.length
+          ? certifications.map(({ name, issuer, credential_url }) => ({
+              "@type": "EducationalOccupationalCredential",
+              name,
+              recognizedBy: { "@type": "Organization", name: issuer },
+              ...(credential_url ? { url: credential_url } : {}),
+            }))
+          : undefined,
+        sameAs: [...buatTautanSosial(profile).map(({ url }) => url)],
         affiliation:
           institusiAktif.size > 0
             ? Array.from(institusiAktif, (namaInstitusi) => ({

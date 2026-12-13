@@ -5,7 +5,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: URL_KANONIS,
-      lastModified: new Date(),
     },
   ];
 }
