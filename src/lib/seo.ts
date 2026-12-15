@@ -10,6 +10,7 @@ export const URL_PERUSAHAAN = "https://sangkolo.com";
 export const URL_FOUNDER_PERUSAHAAN = `${URL_PERUSAHAAN}/founder`;
 export const ID_ORCID = "0009-0008-7682-0108";
 export const URL_ORCID = `https://orcid.org/${ID_ORCID}`;
+export const URL_GOOGLE_SCHOLAR = "https://scholar.google.co.id/citations?user=psyEfOkAAAAJ&hl=id&oi=ao";
 export const URL_IEEE_PENULIS =
   "https://ieeexplore.ieee.org/author/722538576321420";
 export const URL_IEEE_DOKUMEN =
@@ -59,6 +60,7 @@ function buatDeskripsi(profil: ProfilFounder): string {
 export function buatTautanSosial(profil: ProfilFounder) {
   return [
     { label: "ORCID", url: URL_ORCID },
+    { label: "Google Scholar", url: URL_GOOGLE_SCHOLAR },
     { label: "IEEE Xplore", url: URL_IEEE_PENULIS },
     { label: "LinkedIn", url: profil.linkedin_url?.trim() },
     { label: "GitHub", url: profil.github_url?.trim() },
