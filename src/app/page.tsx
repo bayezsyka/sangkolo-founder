@@ -1,3 +1,4 @@
+import { tautanPendidikan } from '@/lib/pddikti';
 import { ArrowUpRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -123,6 +124,7 @@ export default async function HalamanFounder() {
               <ul className="daftar-akademik">
                 {education.map((pendidikan) => {
                   const program = pendidikan.program_major;
+                  const pddikti = tautanPendidikan(pendidikan.institution);
                   const jenjang = pendidikan.level;
                   const keterangan =
                     program &&
@@ -139,6 +141,14 @@ export default async function HalamanFounder() {
                       <p className="entri-akademik">{pendidikan.institution}</p>
                       <p>{keterangan}</p>
                       {periode && <p className="teks-sekunder">{periode}</p>}
+                      {pddikti && (
+                        <div className="footer-tautan">
+                          <a href={pddikti} target="_blank" rel="noopener noreferrer" className="tautan-editorial min-h-11"
+                            aria-label={`Data PDDikti untuk ${pendidikan.institution}`}>
+                            Lihat di PDDikti
+                          </a>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
