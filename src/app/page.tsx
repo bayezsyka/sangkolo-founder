@@ -20,6 +20,7 @@ import {
   URL_IEEE_PENULIS,
   URL_ORCID,
   URL_GOOGLE_SCHOLAR,
+  URL_SEMANTIC_SCHOLAR,
   URL_PERUSAHAAN,
 } from "@/lib/seo";
 import { formatBulanSertifikat } from "@/lib/sertifikat-founder";
@@ -173,6 +174,15 @@ export default async function HalamanFounder() {
                   <div className="footer-tautan">
                     <a href={URL_GOOGLE_SCHOLAR} target="_blank" rel="noopener noreferrer" className="tautan-editorial">
                       Profil Google Scholar
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </div>
+                </li>
+                <li>
+                  <p className="entri-akademik">Semantic Scholar</p>
+                  <div className="footer-tautan">
+                    <a href={URL_SEMANTIC_SCHOLAR} target="_blank" rel="noopener noreferrer" className="tautan-editorial">
+                      Profil Semantic Scholar
                       <ArrowUpRight aria-hidden="true" />
                     </a>
                   </div>
